@@ -5,6 +5,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app import config
+from app.audit import add_audit
 from app.auth import require_login
 from app.database import get_db
 from app.models import User, utc_now
@@ -68,28 +69,37 @@ async def login(request: Request, db: Session = Depends(get_db)):
 
     if user is None:
         waste_time_checking_password(password)
+        add_audit(db, "login failed", "unknown user", username=username)
+        db.commit()
         return show_login(request, LOGIN_FAILED, status_code=401)
 
     now = utc_now()
 
     if user.locked_until is not None and user.locked_until > now:
         waste_time_checking_password(password)
+        add_audit(db, "login failed", "account locked", user=user)
+        db.commit()
         return show_login(request, LOGIN_FAILED, status_code=401)
 
     if not user.is_enabled:
         waste_time_checking_password(password)
+        add_audit(db, "login failed", "account disabled", user=user)
+        db.commit()
         return show_login(request, LOGIN_FAILED, status_code=401)
 
     if not check_password(user.password_hash, password):
         user.failed_logins = user.failed_logins + 1
+        add_audit(db, "login failed", "wrong password", user=user)
         if user.failed_logins >= config.MAX_FAILED_LOGINS:
             user.locked_until = now + timedelta(minutes=config.LOCKOUT_MINUTES)
             user.failed_logins = 0
+            add_audit(db, "account locked", "too many failed logins", user=user)
         db.commit()
         return show_login(request, LOGIN_FAILED, status_code=401)
 
     user.failed_logins = 0
     user.locked_until = None
+    add_audit(db, "login", "login successful", user=user)
     db.commit()
 
     old_session = find_session(db, request.cookies.get(config.SESSION_COOKIE_NAME))
@@ -108,6 +118,7 @@ async def login(request: Request, db: Session = Depends(get_db)):
 def logout(request: Request, db: Session = Depends(get_db), current_user=Depends(require_login)):
     session = request.state.session
     session.is_revoked = True
+    add_audit(db, "logout", "logged out", user=current_user)
     db.commit()
 
     response = RedirectResponse("/login", status_code=303)

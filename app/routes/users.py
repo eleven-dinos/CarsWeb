@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import config
+from app.audit import add_audit
 from app.auth import require_admin
 from app.database import get_db
 from app.models import ROLES, User, utc_now
@@ -82,6 +83,7 @@ async def create_user(request: Request, db: Session = Depends(get_db), current_u
 
     user = User(username=data["username"], password_hash=hash_password(password), role=data["role"], is_enabled=True)
     db.add(user)
+    add_audit(db, "create user", "username=" + user.username + ", role=" + user.role, user=current_user)
     try:
         db.commit()
     except IntegrityError:
@@ -99,6 +101,7 @@ def disable_user(user_id: int, db: Session = Depends(get_db), current_user=Depen
         return RedirectResponse("/users?done=self", status_code=303)
 
     user.is_enabled = False
+    add_audit(db, "disable user", "username=" + user.username, user=current_user)
     db.commit()
     revoke_all_sessions(db, user)
     return RedirectResponse("/users?done=disabled", status_code=303)
@@ -108,5 +111,6 @@ def disable_user(user_id: int, db: Session = Depends(get_db), current_user=Depen
 def enable_user(user_id: int, db: Session = Depends(get_db), current_user=Depends(require_admin)):
     user = get_user_or_404(db, user_id)
     user.is_enabled = True
+    add_audit(db, "enable user", "username=" + user.username, user=current_user)
     db.commit()
     return RedirectResponse("/users?done=enabled", status_code=303)

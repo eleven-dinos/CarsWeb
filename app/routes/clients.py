@@ -3,6 +3,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.audit import add_audit, client_details
 from app.auth import require_admin, require_staff
 from app.database import get_db
 from app.models import Client, Vehicle
@@ -66,6 +67,7 @@ async def create_client(request: Request, db: Session = Depends(get_db), current
 
     client = Client(name=data["name"], email=data["email"], country=data["country"])
     db.add(client)
+    add_audit(db, "create client", client_details(client), user=current_user)
     db.commit()
     return RedirectResponse("/clients?done=created", status_code=303)
 
@@ -85,9 +87,11 @@ async def update_client(request: Request, client_id: int, db: Session = Depends(
     if errors:
         return show_form(request, data, errors, client_id=client.id, status_code=400)
 
+    old_details = client_details(client)
     client.name = data["name"]
     client.email = data["email"]
     client.country = data["country"]
+    add_audit(db, "update client", "old: " + old_details + " | new: " + client_details(client), user=current_user)
     db.commit()
     return RedirectResponse("/clients?done=updated", status_code=303)
 
@@ -105,6 +109,7 @@ def delete_client(request: Request, client_id: int, db: Session = Depends(get_db
     if vehicle_count > 0:
         return show_delete_page(request, client, error=IN_USE_MESSAGE, status_code=409)
 
+    add_audit(db, "delete client", client_details(client), user=current_user)
     db.delete(client)
     try:
         db.commit()

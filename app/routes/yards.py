@@ -3,6 +3,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.audit import add_audit, yard_details
 from app.auth import require_admin, require_staff
 from app.database import get_db
 from app.models import Vehicle, Yard
@@ -67,6 +68,7 @@ async def create_yard(request: Request, db: Session = Depends(get_db), current_u
 
     yard = Yard(name=data["name"], location=data["location"])
     db.add(yard)
+    add_audit(db, "create yard", yard_details(yard), user=current_user)
     try:
         db.commit()
     except IntegrityError:
@@ -92,8 +94,10 @@ async def update_yard(request: Request, yard_id: int, db: Session = Depends(get_
     if errors:
         return show_form(request, data, errors, yard_id=yard.id, status_code=400)
 
+    old_details = yard_details(yard)
     yard.name = data["name"]
     yard.location = data["location"]
+    add_audit(db, "update yard", "old: " + old_details + " | new: " + yard_details(yard), user=current_user)
     try:
         db.commit()
     except IntegrityError:
@@ -117,6 +121,7 @@ def delete_yard(request: Request, yard_id: int, db: Session = Depends(get_db), c
     if vehicle_count > 0:
         return show_delete_page(request, yard, error=IN_USE_MESSAGE, status_code=409)
 
+    add_audit(db, "delete yard", yard_details(yard), user=current_user)
     db.delete(yard)
     try:
         db.commit()

@@ -3,6 +3,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.audit import add_audit, vehicle_details
 from app.auth import require_admin, require_login, require_staff
 from app.database import get_db
 from app.models import VEHICLE_STATUSES, Client, Vehicle, Yard
@@ -81,6 +82,7 @@ async def create_vehicle(request: Request, db: Session = Depends(get_db), curren
     vehicle = Vehicle()
     copy_data_to_vehicle(data, vehicle)
     db.add(vehicle)
+    add_audit(db, "create vehicle", vehicle_details(vehicle), user=current_user)
     try:
         db.commit()
     except IntegrityError:
@@ -119,6 +121,8 @@ async def update_vehicle(request: Request, vehicle_id: int, db: Session = Depend
         return show_form(request, db, data, errors, vehicle_id=vehicle.id, status_code=400)
 
     copy_data_to_vehicle(data, vehicle)
+    old_details = vehicle_details(vehicle)
+    add_audit(db, "update vehicle", "old: " + old_details + " | new: " + vehicle_details(vehicle), user=current_user)
     try:
         db.commit()
     except IntegrityError:
@@ -144,6 +148,7 @@ def delete_vehicle_page(request: Request, vehicle_id: int, db: Session = Depends
 @router.post("/vehicles/{vehicle_id}/delete")
 def delete_vehicle(vehicle_id: int, db: Session = Depends(get_db), current_user=Depends(require_admin)):
     vehicle = get_vehicle_or_404(db, vehicle_id)
+    add_audit(db, "delete vehicle", vehicle_details(vehicle), user=current_user)
     db.delete(vehicle)
     db.commit()
     return RedirectResponse("/vehicles?done=deleted", status_code=303)
