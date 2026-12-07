@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{% if yard_id %}Edit yard{% else %}Add yard{% endif %}{% endblock %}
 {% block content %}
+<div class="form-page">
 <h1>{% if yard_id %}Edit yard{% else %}Add yard{% endif %}</h1>
 <form method="post" action="{% if yard_id %}/yards/{{ yard_id }}/edit{% else %}/yards/new{% endif %}" class="form">
   <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
@@ -18,4 +19,5 @@
     <a class="button" href="/yards">Cancel</a>
   </div>
 </form>
+</div>
 {% endblock %}

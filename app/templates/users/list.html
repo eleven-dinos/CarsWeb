@@ -5,6 +5,7 @@
   <h1>Users</h1>
   <a class="button primary" href="/users/new">Add user</a>
 </div>
+<div class="table-wrap">
 <table>
   <thead>
     <tr>
@@ -22,15 +23,15 @@
       <td>{{ user.role }}</td>
       <td>
         {% if not user.is_enabled %}
-        Disabled
+        <span class="status status-disabled">Disabled</span>
         {% elif user.locked_until and user.locked_until > now %}
-        Locked until {{ user.locked_until.strftime("%H:%M") }}
+        <span class="status status-locked">Locked until {{ user.locked_until.strftime("%H:%M") }}</span>
         {% else %}
-        Enabled
+        <span class="status status-enabled">Enabled</span>
         {% endif %}
       </td>
       <td>{{ user.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
-      <td>
+      <td class="row-actions">
         {% if user.id != request.state.user.id %}
         {% if user.is_enabled %}
         <form method="post" action="/users/{{ user.id }}/disable">
@@ -49,4 +50,5 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

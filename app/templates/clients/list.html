@@ -6,6 +6,7 @@
   <a class="button primary" href="/clients/new">Add client</a>
 </div>
 {% if clients %}
+<div class="table-wrap">
 <table>
   <thead>
     <tr>
@@ -24,13 +25,14 @@
       <td class="row-actions">
         <a href="/clients/{{ client.id }}/edit">Edit</a>
         {% if request.state.user.role == "admin" %}
-        <a href="/clients/{{ client.id }}/delete">Delete</a>
+        <a class="delete-link" href="/clients/{{ client.id }}/delete">Delete</a>
         {% endif %}
       </td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p class="empty">No clients yet.</p>
 {% endif %}

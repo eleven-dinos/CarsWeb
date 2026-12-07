@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{% if vehicle_id %}Edit vehicle{% else %}Add vehicle{% endif %}{% endblock %}
 {% block content %}
+<div class="form-page">
 <h1>{% if vehicle_id %}Edit vehicle{% else %}Add vehicle{% endif %}</h1>
 {% if errors.form %}<p class="error-box">{{ errors.form }}</p>{% endif %}
 {% if not yards %}<p class="error-box">Add a yard before adding vehicles.</p>{% endif %}
@@ -61,4 +62,5 @@
     <a class="button" href="/vehicles">Cancel</a>
   </div>
 </form>
+</div>
 {% endblock %}

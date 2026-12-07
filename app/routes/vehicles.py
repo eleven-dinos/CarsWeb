@@ -120,8 +120,8 @@ async def update_vehicle(request: Request, vehicle_id: int, db: Session = Depend
     if errors:
         return show_form(request, db, data, errors, vehicle_id=vehicle.id, status_code=400)
 
-    copy_data_to_vehicle(data, vehicle)
     old_details = vehicle_details(vehicle)
+    copy_data_to_vehicle(data, vehicle)
     add_audit(db, "update vehicle", "old: " + old_details + " | new: " + vehicle_details(vehicle), user=current_user)
     try:
         db.commit()

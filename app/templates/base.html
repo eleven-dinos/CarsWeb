@@ -11,18 +11,19 @@
   <a class="brand" href="/vehicles">CarsWeb</a>
   {% if request.state.user %}
   <nav>
-    <a href="/vehicles">Vehicles</a>
+    <a href="/vehicles" {% if request.url.path.startswith("/vehicles") %}class="active"{% endif %}>Vehicles</a>
     {% if request.state.user.role == "admin" or request.state.user.role == "staff" %}
-    <a href="/clients">Clients</a>
-    <a href="/yards">Yards</a>
+    <a href="/clients" {% if request.url.path.startswith("/clients") %}class="active"{% endif %}>Clients</a>
+    <a href="/yards" {% if request.url.path.startswith("/yards") %}class="active"{% endif %}>Yards</a>
     {% endif %}
     {% if request.state.user.role == "admin" %}
-    <a href="/users">Users</a>
-    <a href="/audit">Audit log</a>
+    <a href="/users" {% if request.url.path.startswith("/users") %}class="active"{% endif %}>Users</a>
+    <a href="/audit" {% if request.url.path.startswith("/audit") %}class="active"{% endif %}>Audit log</a>
     {% endif %}
   </nav>
   <div class="user-box">
-    <span>{{ request.state.user.username }} ({{ request.state.user.role }})</span>
+    <span>{{ request.state.user.username }}</span>
+    <span class="role">{{ request.state.user.role }}</span>
     <form method="post" action="/logout">
       <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
       <button type="submit" class="button small">Log out</button>

@@ -8,6 +8,7 @@
   {% endif %}
 </div>
 {% if vehicles %}
+<div class="table-wrap">
 <table>
   <thead>
     <tr>
@@ -40,13 +41,14 @@
         <a href="/vehicles/{{ vehicle.id }}/edit">Edit</a>
         {% endif %}
         {% if request.state.user.role == "admin" %}
-        <a href="/vehicles/{{ vehicle.id }}/delete">Delete</a>
+        <a class="delete-link" href="/vehicles/{{ vehicle.id }}/delete">Delete</a>
         {% endif %}
       </td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p class="empty">No vehicles yet.</p>
 {% endif %}

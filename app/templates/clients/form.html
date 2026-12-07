@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{% if client_id %}Edit client{% else %}Add client{% endif %}{% endblock %}
 {% block content %}
+<div class="form-page">
 <h1>{% if client_id %}Edit client{% else %}Add client{% endif %}</h1>
 <form method="post" action="{% if client_id %}/clients/{{ client_id }}/edit{% else %}/clients/new{% endif %}" class="form">
   <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
@@ -22,4 +23,5 @@
     <a class="button" href="/clients">Cancel</a>
   </div>
 </form>
+</div>
 {% endblock %}

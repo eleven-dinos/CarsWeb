@@ -2,8 +2,9 @@
 {% block title %}Audit log{% endblock %}
 {% block content %}
 <h1>Audit log</h1>
-<p class="empty">Latest 200 events. Times are in UTC.</p>
+<p class="subtitle">Latest 200 events. Times are in UTC.</p>
 {% if entries %}
+<div class="table-wrap">
 <table>
   <thead>
     <tr>
@@ -19,11 +20,12 @@
       <td>{{ entry.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
       <td>{{ entry.username }}</td>
       <td>{{ entry.action }}</td>
-      <td>{{ entry.details }}</td>
+      <td class="details">{{ entry.details }}</td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p class="empty">No events yet.</p>
 {% endif %}

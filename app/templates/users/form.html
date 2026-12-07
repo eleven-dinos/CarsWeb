@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Add user{% endblock %}
 {% block content %}
+<div class="form-page">
 <h1>Add user</h1>
 <form method="post" action="/users/new" class="form">
   <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
@@ -12,7 +13,7 @@
   <label for="role">Role</label>
   <select id="role" name="role">
     {% for role in roles %}
-    <option value="{{ role }}" {% if data.role == role %}selected{% endif %}>{{ role }}</option>
+    <option value="{{ role }}" {% if data.role == role %}selected{% endif %}>{{ role | capitalize }}</option>
     {% endfor %}
   </select>
   {% if errors.role %}<p class="field-error">{{ errors.role }}</p>{% endif %}
@@ -29,4 +30,5 @@
     <a class="button" href="/users">Cancel</a>
   </div>
 </form>
+</div>
 {% endblock %}
